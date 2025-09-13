@@ -1,0 +1,390 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Student Finance Manager</title>
+  <style>
+    :root{--bg:#ffffff;--card:#f8f9fb;--text:#0b1220;--muted:#6b7280;--accent:#6b21a8;--accent2:#10b981;--danger:#ef4444;--radius:12px}
+    *{box-sizing:border-box;font-family:Inter,ui-sans-serif,system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial}
+    body{margin:0;background:var(--bg);color:var(--text);padding:22px}
+    .app{max-width:1100px;margin:0 auto}
+    header{display:flex;align-items:center;gap:16px}
+    header h1{margin:0;font-size:20px}
+    header p{margin:0;color:var(--muted);font-size:13px}
+
+    .grid{display:grid;grid-template-columns:1fr 360px;gap:18px;margin-top:18px}
+    .card{background:var(--card);padding:14px;border-radius:var(--radius);box-shadow:0 8px 24px rgba(2,6,23,0.04)}
+
+    /* left: dashboard and forms */
+    .row{display:flex;gap:12px}
+    .col{flex:1}
+    label{display:block;font-size:13px;color:var(--muted);margin-bottom:6px}
+    input[type=text], input[type=number], input[type=date], select{width:100%;padding:10px;border-radius:8px;border:1px solid #e6e9ef;background:#fff}
+    button{padding:10px 12px;border-radius:10px;border:0;cursor:pointer;background:var(--accent);color:#fff;font-weight:600}
+    .btn-ghost{background:transparent;color:var(--accent);border:1px solid #efe6ff}
+
+    /* expense list */
+    .expenses{max-height:220px;overflow:auto;margin-top:10px}
+    .expense{display:flex;justify-content:space-between;padding:8px;border-radius:8px;margin-bottom:6px;background:#fff;border:1px solid #eef2ff}
+    .tag{font-size:12px;padding:4px 8px;border-radius:999px;background:#f3f4f6;color:var(--muted)}
+
+    /* right: analytics */
+    .kpi{display:flex;gap:10px}
+    .kpi .item{flex:1;background:#fff;padding:12px;border-radius:10px;border:1px solid #eef2ff}
+    .bar{height:10px;border-radius:999px;background:#e6eef6;overflow:hidden}
+    .bar > i{display:block;height:100%}
+    .progress-green{background:var(--accent2)}
+    .progress-purple{background:var(--accent)}
+
+    .alerts{margin-top:10px}
+    .alert{padding:10px;border-radius:8px;margin-bottom:8px;background:#fff;border-left:4px solid var(--danger)}
+
+    .goal{background:#fff;padding:10px;border-radius:8px;border:1px solid #eef2ff;margin-bottom:8px}
+
+    footer{margin-top:18px;color:var(--muted);font-size:13px}
+
+    @media (max-width:900px){.grid{grid-template-columns:1fr}.row{flex-direction:column}}
+  </style>
+</head>
+<body>
+  <div class="app">
+    <header>
+      <svg width="44" height="44" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg"><rect width="24" height="24" rx="6" fill="#6b21a8"/></svg>
+      <div>
+        <h1>Student Finance Manager</h1>
+        <p>Automated expense categorization • Predictive spending • Goal tracking • Budget alerts</p>
+      </div>
+    </header>
+
+    <div class="grid">
+      <!-- LEFT: forms, expense input, list -->
+      <div>
+        <div class="card">
+          <strong>Add Expense</strong>
+          <div style="margin-top:10px" class="row">
+            <div class="col">
+              <label>Title</label>
+              <input id="exp-title" type="text" placeholder="e.g. Coffee, Rent, Uber" />
+            </div>
+            <div style="width:120px">
+              <label>Amount</label>
+              <input id="exp-amount" type="number" step="0.01" placeholder="0.00" />
+            </div>
+          </div>
+          <div class="row" style="margin-top:10px">
+            <div style="width:160px">
+              <label>Date</label>
+              <input id="exp-date" type="date" />
+            </div>
+            <div class="col">
+              <label>Category (optional)</label>
+              <select id="exp-category">
+                <option value="">Auto-categorize</option>
+                <option>Food</option>
+                <option>Transport</option>
+                <option>Rent</option>
+                <option>Entertainment</option>
+                <option>Utilities</option>
+                <option>Other</option>
+              </select>
+            </div>
+            <div style="width:120px;display:flex;align-items:flex-end">
+              <button id="add-exp">Add</button>
+            </div>
+          </div>
+
+          <div style="margin-top:12px">
+            <strong>Recent Expenses</strong>
+            <div class="expenses" id="expenses-list"></div>
+          </div>
+        </div>
+
+        <div class="card" style="margin-top:12px">
+          <strong>Set Monthly Budgets</strong>
+          <div style="display:flex;gap:8px;margin-top:8px">
+            <input id="budget-cat" type="text" placeholder="Category e.g. Food" />
+            <input id="budget-amt" type="number" placeholder="Amount" />
+            <button id="set-budget" class="btn-ghost">Set</button>
+          </div>
+          <div id="budgets" style="margin-top:10px"></div>
+        </div>
+
+        <div class="card" style="margin-top:12px">
+          <strong>Create Savings Goal</strong>
+          <div style="margin-top:8px" class="row">
+            <div class="col"><input id="goal-name" type="text" placeholder="Goal name (e.g. Laptop)"/></div>
+            <div style="width:140px"><input id="goal-amount" type="number" placeholder="Amount"/></div>
+            <div style="width:140px"><input id="goal-deadline" type="date"/></div>
+            <div style="width:120px;display:flex;align-items:flex-end"><button id="add-goal">Create</button></div>
+          </div>
+          <div id="goals" style="margin-top:10px"></div>
+        </div>
+      </div>
+
+      <!-- RIGHT: analytics, predictions, alerts -->
+      <aside>
+        <div class="card">
+          <strong>Analytics Snapshot</strong>
+          <div class="kpi" style="margin-top:10px">
+            <div class="item">
+              <div style="font-size:13px;color:var(--muted)">This month spending</div>
+              <div style="font-size:20px;margin-top:6px" id="kpi-month">₹0.00</div>
+            </div>
+            <div class="item">
+              <div style="font-size:13px;color:var(--muted)">Avg monthly</div>
+              <div style="font-size:20px;margin-top:6px" id="kpi-avg">₹0.00</div>
+            </div>
+          </div>
+
+          <div style="margin-top:12px">
+            <div style="display:flex;justify-content:space-between;align-items:center">
+              <div style="font-size:13px;color:var(--muted)">Spending by category</div>
+              <div style="font-size:13px;color:var(--muted)">Last 30 days</div>
+            </div>
+            <div id="cat-breakdown" style="margin-top:8px"></div>
+          </div>
+        </div>
+
+        <div class="card" style="margin-top:12px">
+          <strong>Predictive Spending</strong>
+          <div style="margin-top:8px;color:var(--muted)">Forecast for next month based on recent months</div>
+          <div style="margin-top:10px">
+            <div style="font-size:20px" id="forecast-amt">₹0.00</div>
+            <div style="margin-top:8px;color:var(--muted)" id="forecast-msg"></div>
+          </div>
+        </div>
+
+        <div class="card" style="margin-top:12px">
+          <strong>Budget Alerts</strong>
+          <div class="alerts" id="alerts"></div>
+        </div>
+      </aside>
+    </div>
+
+    <footer>Demo • All data is stored in browser memory. You can extend this to sync with server or add ML models for better categorization.</footer>
+  </div>
+
+  <script>
+    // Simple in-browser Student Finance Manager
+    // Data stores
+    let expenses = [
+      // sample historical data (date ISO string, amount, title, category)
+      {date:'2025-06-05', amount:120.5, title:'Coffee', category:'Food'},
+      {date:'2025-06-10', amount:4500, title:'Rent June', category:'Rent'},
+      {date:'2025-07-02', amount:95, title:'Taxi', category:'Transport'},
+      {date:'2025-07-12', amount:150, title:'Lunch', category:'Food'},
+      {date:'2025-08-01', amount:4700, title:'Rent July', category:'Rent'},
+      {date:'2025-08-15', amount:200, title:'Groceries', category:'Food'}
+    ];
+    let budgets = {}; // {category: amount}
+    let goals = []; // {name, target, deadline (ISO), saved}
+
+    // Simple keyword-based categorizer
+    const categoryKeywords = {
+      'Food': ['coffee','lunch','dinner','cafe','canteen','biryani','pizza','sandwich','grocer','grocery','salad'],
+      'Transport': ['uber','taxi','bus','metro','train','auto','cab','petrol'],
+      'Rent': ['rent','lease','apartment'],
+      'Entertainment': ['movie','netflix','spotify','concert','game'],
+      'Utilities': ['electric','water','internet','phone','bill']
+    };
+
+    // --- DOM helpers ---
+    const $ = id => document.getElementById(id);
+
+    function renderExpenses(){
+      const el = $('expenses-list'); el.innerHTML='';
+      const list = expenses.slice().sort((a,b)=>new Date(b.date)-new Date(a.date));
+      for(const e of list){
+        const div = document.createElement('div'); div.className='expense';
+        div.innerHTML = <div><strong>${escapeHtml(e.title)}</strong><div style="font-size:13px;color:${'var(--muted)'}">${e.date}</div></div><div style="text-align:right"><div>₹${e.amount.toFixed(2)}</div><div class="tag">${e.category||'Uncategorized'}</div></div>;
+        el.appendChild(div);
+      }
+    }
+
+    function renderBudgets(){
+      const el = $('budgets'); el.innerHTML='';
+      for(const c in budgets){
+        const d = document.createElement('div'); d.style.marginBottom='8px';
+        const spent = sumCategory(c,30);
+        const pct = Math.min(100, Math.round((spent / budgets[c]) * 100));
+        d.innerHTML = <div style="display:flex;justify-content:space-between"><strong>${c}</strong><span>₹${spent.toFixed(2)} / ₹${budgets[c].toFixed(2)}</span></div><div class="bar" style="margin-top:6px"><i class="progress-green" style="width:${pct}%"></i></div>;
+        el.appendChild(d);
+      }
+    }
+
+    function renderGoals(){
+      const el = $('goals'); el.innerHTML='';
+      for(const g of goals){
+        const saved = sumSavedTowardsGoal(g.name);
+        const pct = Math.min(100, Math.round((saved / g.target) * 100));
+        const div = document.createElement('div'); div.className='goal';
+        div.innerHTML = <div style="display:flex;justify-content:space-between"><strong>${escapeHtml(g.name)}</strong><span>₹${saved.toFixed(2)} / ₹${g.target.toFixed(2)}</span></div><div style="font-size:13px;color:var(--muted);margin-top:6px">Deadline: ${g.deadline}</div><div style="margin-top:8px" class="bar"><i class="progress-purple" style="width:${pct}%"></i></div>;
+        el.appendChild(div);
+      }
+    }
+
+    function renderKPIs(){
+      const monthTotal = sumMonth();
+      const avg = averageMonthly();
+      $('kpi-month').textContent = ₹${monthTotal.toFixed(2)};
+      $('kpi-avg').textContent = ₹${avg.toFixed(2)};
+      renderCategoryBreakdown();
+      renderAlerts();
+      renderForecast();
+    }
+
+    function renderCategoryBreakdown(){
+      const el = $('cat-breakdown'); el.innerHTML='';
+      const catSums = categorySums(30);
+      const total = Object.values(catSums).reduce((a,b)=>a+b,0)||1;
+      for(const c in catSums){
+        const amt = catSums[c];
+        const pct = Math.round((amt/total)*100);
+        const row = document.createElement('div'); row.style.display='flex'; row.style.justifyContent='space-between'; row.style.alignItems='center'; row.style.marginBottom='8px';
+        row.innerHTML = <div><strong>${c}</strong><div style="font-size:13px;color:var(--muted)">₹${amt.toFixed(2)}</div></div><div style="width:140px"><div class="bar"><i class="progress-green" style="width:${pct}%"></i></div></div>;
+        el.appendChild(row);
+      }
+      if(Object.keys(catSums).length===0) el.textContent='No spending in last 30 days.';
+    }
+
+    function renderAlerts(){
+      const el = $('alerts'); el.innerHTML='';
+      for(const c in budgets){
+        const spent = sumCategory(c,30);
+        if(spent >= budgets[c]){
+          const a = document.createElement('div'); a.className='alert'; a.textContent = Budget exceeded for ${c}: spent ₹${spent.toFixed(2)} (budget ₹${budgets[c].toFixed(2)});
+          el.appendChild(a);
+        } else if(spent >= budgets[c]*0.8){
+          const a = document.createElement('div'); a.className='alert'; a.style.borderLeftColor='#f59e0b'; a.textContent = Approaching budget for ${c}: spent ₹${spent.toFixed(2)} of ₹${budgets[c].toFixed(2)} (80%);
+          el.appendChild(a);
+        }
+      }
+      if(el.innerHTML==='') el.textContent='No alerts';
+    }
+
+    function renderForecast(){
+      // Simple linear trend forecast: use monthly totals for last 4 months to predict next month
+      const monthly = monthlyTotals(4); // most recent 4 months
+      const months = monthly.map(m=>m.total);
+      const forecast = predictNext(months);
+      $('forecast-amt').textContent = ₹${forecast.toFixed(2)};
+      const msg = forecast > averageMonthly() ? 'Spending projected to increase next month.' : 'Spending projected stable or decrease.';
+      $('forecast-msg').textContent = msg;
+    }
+
+    // --- math / analytics helpers ---
+    function sumMonth(){
+      const now = new Date();
+      const yy = now.getFullYear(); const mm = now.getMonth();
+      const start = new Date(yy,mm,1);
+      return expenses.filter(e=>new Date(e.date) >= start).reduce((s,e)=>s+e.amount,0);
+    }
+
+    function averageMonthly(){
+      // average over last 3 months
+      const totals = monthlyTotals(3).map(m=>m.total);
+      if(totals.length===0) return 0; return totals.reduce((a,b)=>a+b,0)/totals.length;
+    }
+
+    function monthlyTotals(nMonths){
+      const res = [];
+      const now = new Date();
+      for(let i=nMonths-1;i>=0;i--){
+        const d = new Date(now.getFullYear(), now.getMonth()-i, 1);
+        const key = d.getFullYear()+'-'+(d.getMonth()+1);
+        const start = new Date(d.getFullYear(), d.getMonth(), 1);
+        const end = new Date(d.getFullYear(), d.getMonth()+1, 1);
+        const total = expenses.filter(e=>new Date(e.date)>=start && new Date(e.date)<end).reduce((s,e)=>s+e.amount,0);
+        res.push({month:key,total});
+      }
+      return res;
+    }
+
+    function categorySums(days){
+      const cutoff = new Date(); cutoff.setDate(cutoff.getDate()-days);
+      const sums = {};
+      for(const e of expenses){ if(new Date(e.date) < cutoff) continue; const c = e.category||'Uncategorized'; sums[c] = (sums[c]||0)+e.amount; }
+      return sums;
+    }
+
+    function sumCategory(cat, days){
+      const cutoff = new Date(); cutoff.setDate(cutoff.getDate()-days);
+      return expenses.filter(e=> (e.category===cat) && new Date(e.date)>=cutoff).reduce((s,e)=>s+e.amount,0);
+    }
+
+    function sumSavedTowardsGoal(goalName){
+      // naive: consider expenses with title matching goalName as savings (for demo). In real app, track transfers to savings account.
+      const saved = expenses.filter(e=> e.title && e.title.toLowerCase().includes(goalName.toLowerCase()) ).reduce((s,e)=>s+e.amount,0);
+      return saved;
+    }
+
+    // Predict next value using simple linear regression (y over x indices)
+    function predictNext(values){
+      if(values.length===0) return 0;
+      const n = values.length;
+      const xs = []; for(let i=0;i<n;i++) xs.push(i+1);
+      const ys = values;
+      const xMean = xs.reduce((a,b)=>a+b,0)/n;
+      const yMean = ys.reduce((a,b)=>a+b,0)/n;
+      let num=0, den=0;
+      for(let i=0;i<n;i++){ num += (xs[i]-xMean)(ys[i]-yMean); den += (xs[i]-xMean)(xs[i]-xMean); }
+      const slope = den===0?0:num/den; const intercept = yMean - slope*xMean;
+      const nextX = n+1; const pred = intercept + slope*nextX; return Math.max(0,pred);
+    }
+
+    // --- categorization ---
+    function autoCategorize(title){
+      const t = title.toLowerCase();
+      for(const cat in categoryKeywords){
+        for(const kw of categoryKeywords[cat]){ if(t.includes(kw)) return cat; }
+      }
+      return 'Other';
+    }
+
+    // --- UI actions ---
+    function addExpenseFromForm(){
+      const title = $('exp-title').value.trim() || 'Expense';
+      const amount = parseFloat($('exp-amount').value) || 0;
+      const date = $('exp-date').value || new Date().toISOString().slice(0,10);
+      let category = $('exp-category').value;
+      if(!category) category = autoCategorize(title);
+      if(amount <= 0) { alert('Please enter an amount > 0'); return; }
+      expenses.push({date, amount, title, category});
+      $('exp-title').value=''; $('exp-amount').value=''; $('exp-date').value=''; $('exp-category').value='';
+      updateAll();
+    }
+
+    function setBudget(){
+      const cat = $('budget-cat').value.trim(); const amt = parseFloat($('budget-amt').value);
+      if(!cat || !amt) { alert('Enter category and amount'); return; }
+      budgets[cat] = amt; $('budget-cat').value=''; $('budget-amt').value=''; renderBudgets(); renderAlerts();
+    }
+
+    function addGoal(){
+      const name = $('goal-name').value.trim(); const target = parseFloat($('goal-amount').value); const deadline = $('goal-deadline').value;
+      if(!name || !target || !deadline) { alert('Fill goal name, amount and deadline'); return; }
+      goals.push({name, target, deadline}); $('goal-name').value=''; $('goal-amount').value=''; $('goal-deadline').value=''; renderGoals();
+    }
+
+    // --- utilities ---
+    function escapeHtml(s){ return String(s).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;'); }
+
+    // --- wire events ---
+    $('add-exp').addEventListener('click', addExpenseFromForm);
+    $('set-budget').addEventListener('click', setBudget);
+    $('add-goal').addEventListener('click', addGoal);
+
+    // init date default
+    $('exp-date').value = new Date().toISOString().slice(0,10);
+
+    function updateAll(){ renderExpenses(); renderBudgets(); renderGoals(); renderKPIs(); }
+
+    // initial render
+    updateAll();
+
+    // Expose some functions for debugging in console
+    window._sfm = {expenses, budgets, goals, updateAll};
+  </script>
+</body>
+</html>
